@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a1a" />
+  <title>A Little New Year Surprise ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --night: #090711;
+      --rose: #f5cbd5;
+      --gold: #f5d58a;
+      --glass: rgba(255,255,255,.065);
+      --line: rgba(244,196,196,.2);
+      --muted: #bdb5c7;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--night); color: #fff; }
+    body {
+      min-height: 100dvh; overflow-x: hidden;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(155,75,112,.25), transparent 38%),
+        radial-gradient(ellipse at 88% 20%, rgba(99,80,145,.22), transparent 34%),
+        radial-gradient(ellipse at 50% 100%, rgba(184,112,91,.16), transparent 46%),
+        linear-gradient(145deg,#090711 0%,#15101f 48%,#090711 100%);
+    }
+    button { font: inherit; }
+    #stardust, #fireworks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #stardust { z-index: 0; opacity: .8; }
+    #fireworks { z-index: 1; display: none; pointer-events: auto; touch-action: manipulation; }
+    .app { position: relative; z-index: 2; min-height: 100dvh; display: grid; place-items: center; padding: 24px 18px calc(24px + var(--safe-bottom)); }
+    .stage { width: min(100%, 720px); min-height: min(860px, calc(100dvh - 36px)); display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 22px; opacity: 0; transform: translateY(10px); transition: opacity .65s ease, transform .65s ease; }
+    .stage.active { display: flex; }
+    .stage.visible { opacity: 1; transform: translateY(0); }
+    #stage1 { justify-content:flex-start; min-height:auto; padding-top:clamp(22px,5vh,52px); padding-bottom:28px; gap:14px; }
+    #stage1 h1 { font-size:clamp(2.45rem,8vw,4.1rem); }
+    #stage1 .envelope-wrap { flex:0 0 auto; }
+    #stage1 .progress-dots { margin-top:8px; }
+    .eyebrow { color: var(--gold); font-size: .68rem; letter-spacing: .28em; text-transform: uppercase; }
+    h1, h2, .serif { font-family: "Cormorant Garamond", serif; font-weight: 500; }
+    h1 { font-size: clamp(2.7rem, 12vw, 4.5rem); line-height: .98; margin: 0; color: var(--rose); text-shadow: 0 0 28px rgba(244,196,196,.22); }
+    h2 { font-size: clamp(2rem, 8vw, 3rem); color: var(--rose); margin: 0; line-height: 1.05; }
+    p { color: #e4dce8; line-height: 1.75; margin: 0; font-size: .92rem; }
+    .muted { color: var(--muted); font-size: .8rem; }
+    .glass { width: 100%; padding: clamp(24px,4vw,38px) clamp(20px,4vw,34px); border: 1px solid var(--line); border-radius: 26px; background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 18px 60px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.06); }
+    .primary, .soft {
+      border: 1px solid rgba(255,215,0,.5); border-radius: 999px; padding: 14px 23px;
+      color: #171321; background: linear-gradient(135deg, #ffe88a, #d9a84d);
+      font-weight: 700; font-size: .82rem; cursor: pointer; min-height: 48px;
+      box-shadow: 0 8px 28px rgba(255,215,0,.13); transition: transform .2s, filter .2s;
+    }
+    .primary:active, .soft:active { transform: scale(.97); }
+    .soft { color: var(--rose); background: rgba(244,196,196,.08); border-color: rgba(244,196,196,.35); box-shadow: none; }
+    button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+    .envelope-wrap { perspective: 1000px; width: min(290px, 78vw); height: 190px; margin: 12px auto; cursor: pointer; filter: drop-shadow(0 12px 30px rgba(244,196,196,.15)); }
+    .envelope { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+    .env-body { position: absolute; inset: 24px 0 0; border-radius: 8px 8px 14px 14px; background: linear-gradient(145deg,#d9a9ae,#98616f); overflow: hidden; }
+    .env-body:before, .env-body:after { content:""; position:absolute; bottom:0; width:0;height:0;border-style:solid; }
+    .env-body:before { left:0;border-width:0 145px 116px 0;border-color:transparent transparent rgba(255,255,255,.13) transparent; }
+    .env-body:after { right:0;border-width:116px 145px 0 0;border-color:rgba(75,34,54,.22) transparent transparent transparent; }
+    .env-flap { position:absolute; top:24px; left:0; width:100%; height:0; border-left:145px solid transparent; border-right:145px solid transparent; border-top:105px solid #bd828d; transform-origin:top; z-index:4; transition:transform .9s cubic-bezier(.2,.75,.25,1); }
+    .seal { position:absolute; z-index:5; top:92px; left:50%; transform:translateX(-50%); width:45px;height:45px;border-radius:50%;display:grid;place-items:center;color:#6b3444;background:radial-gradient(circle at 30% 25%,#ffe1d8,#b75d72 70%);box-shadow:0 0 24px rgba(244,196,196,.55);font-size:1.25rem; }
+    .envelope.open .env-flap { transform:rotateX(180deg); }
+    .envelope.open .seal { opacity:0; transition:opacity .25s; }
+    .hint { animation: breathe 2.5s ease-in-out infinite; }
+    @keyframes breathe { 50% { opacity:.55; transform:translateY(3px); } }
+    .mini-card { display:none; width:100%; }
+    .mini-card.active { display:block; animation:cardIn .5s ease both; }
+    @keyframes cardIn { from {opacity:0;transform:translateY(12px) scale(.98)} to {opacity:1;transform:none} }
+    .meter { height:92px; position:relative; display:flex; align-items:center; justify-content:space-between; padding:0 20px; margin:12px 0; }
+    .dot { width:17px;height:17px;border-radius:50%;background:var(--rose);box-shadow:0 0 22px 5px rgba(244,196,196,.65);z-index:2; }
+    .dot.right { background:var(--gold);box-shadow:0 0 22px 5px rgba(255,215,0,.5); }
+    .meter-line { position:absolute; left:38px; right:38px; height:1px;background:linear-gradient(90deg,var(--rose),var(--gold));opacity:.5; }
+    .heart { position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.1);opacity:0;color:#ff9fae;font-size:2.8rem;text-shadow:0 0 25px #ff8ca3; }
+    .meter.merged .dot { animation:merge .8s forwards; }
+    .meter.merged .dot.right { animation-delay:.05s; }
+    .meter.merged .heart { animation:heartPop .8s .55s forwards; }
+    @keyframes merge { to { transform:translateX(var(--move)); opacity:0; } }
+    @keyframes heartPop { 70% {opacity:1;transform:translate(-50%,-50%) scale(1.35)} 100% {opacity:1;transform:translate(-50%,-50%) scale(1)} }
+    .answers { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; position:relative; min-height:58px; margin-top:14px; }
+    #wrongBtn { position:relative; }
+    .letter { text-align:left; min-height:150px; color:#eee2e5; font-family:"Cormorant Garamond",serif; font-size:1.28rem; line-height:1.55; }
+    .word { display:inline-block; opacity:0; transform:translateY(5px); animation:wordIn .42s forwards; margin-right:.25em; }
+    @keyframes wordIn { to {opacity:1;transform:none} }
+    .progress-dots { display:flex;gap:7px;justify-content:center; }
+    .progress-dots i { width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2); }
+    .progress-dots i.on { background:var(--gold);box-shadow:0 0 10px var(--gold); }
+    .cinema { width:100%; padding:12px; border-radius:20px; background:linear-gradient(145deg,rgba(255,215,0,.2),rgba(244,196,196,.08)); box-shadow:0 0 55px rgba(244,196,196,.13); border:1px solid rgba(255,215,0,.3); }
+    .cinema { padding:16px; }
+    .cinema video { display:block; width:auto; height:min(58dvh, 560px); max-width:100%; aspect-ratio:9/16; object-fit:contain; margin:0 auto; background:#030308; border-radius:14px; }
+    .film-tabs { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; }
+    .film-tab { min-height:54px; border:1px solid rgba(244,196,196,.28); border-radius:16px; padding:10px 12px; color:#e9dce4; background:rgba(255,255,255,.045); text-align:left; cursor:pointer; }
+    .film-tab strong { display:block; font-size:.76rem; color:var(--rose); }
+    .film-tab small { display:block; margin-top:4px; color:var(--muted); font-size:.65rem; line-height:1.35; }
+    .film-tab.active { border-color:rgba(255,215,0,.72); background:linear-gradient(145deg,rgba(255,215,0,.13),rgba(244,196,196,.1)); box-shadow:0 0 24px rgba(255,215,0,.08); }
+    .film-title { font-family:"Cormorant Garamond",serif; color:var(--rose); font-size:1.5rem; }
+    .audio-disc { width:112px;height:112px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:repeating-radial-gradient(circle,#191522 0 4px,#292033 5px 7px);border:1px solid rgba(255,215,0,.5);box-shadow:0 0 35px rgba(255,215,0,.13); }
+    .audio-disc:after { content:"";width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#ffe7a0,#a56d48);border:5px solid #34283b; }
+    .audio-disc.playing { animation:spin 4s linear infinite; }
+    @keyframes spin { to {transform:rotate(360deg)} }
+    .equalizer { display:flex;justify-content:center;align-items:center;gap:4px;height:28px;margin:10px 0; }
+    .equalizer span { width:3px;height:5px;border-radius:5px;background:var(--gold); }
+    .playing + .equalizer span { animation:eq .55s ease-in-out infinite alternate; }
+    .equalizer span:nth-child(2n) {animation-delay:.2s}.equalizer span:nth-child(3n){animation-delay:.35s}
+    @keyframes eq { to {height:24px} }
+    .audio-progress { width:100%; accent-color:var(--gold); margin:12px 0 3px; }
+    .time-row { display:flex;justify-content:space-between;color:var(--muted);font-size:.7rem; }
+    .caption { min-height:118px;display:grid;place-items:center;padding:12px 2px;font-family:"Cormorant Garamond",serif;font-size:clamp(1.8rem,8vw,2.8rem);line-height:1.12;color:#fff;text-shadow:0 0 24px rgba(244,196,196,.25);transition:opacity .22s; }
+    .caption.fade { opacity:0; }
+    .final-card { position:relative;z-index:3; }
+    .final-card h1 { font-size:clamp(3rem,13vw,5rem); }
+    .final-card .spark { color:var(--gold);font-size:1.6rem;letter-spacing:.5em; }
+    .footer-note { font-size:.68rem;color:#958b9c; }
+
+    .stage::before { content:""; position:absolute; width:min(78vw,620px); height:min(78vw,620px); border-radius:50%; background:radial-gradient(circle,rgba(208,132,163,.075),transparent 68%); filter:blur(8px); z-index:-1; pointer-events:none; }
+    .stage { position:relative; }
+    .eyebrow { text-shadow:0 0 18px rgba(245,213,138,.22); }
+    h1,h2 { text-wrap:balance; }
+    .glass { position:relative; overflow:hidden; }
+    .glass::before { content:""; position:absolute; inset:0 0 auto; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent); }
+    .primary:hover,.soft:hover,.film-tab:hover { filter:brightness(1.12); transform:translateY(-2px); }
+    .film-tab { transition:transform .2s,background .2s,border-color .2s; }
+    .speech-shell { width:100%; display:grid; grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr); gap:16px; align-items:stretch; }
+    .speech-art { min-height:280px; border:1px solid rgba(245,203,213,.22); border-radius:24px; display:grid; place-items:center; background:radial-gradient(circle at 50% 42%,rgba(245,203,213,.18),transparent 42%),linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.02)); overflow:hidden; position:relative; }
+    .speech-art::before,.speech-art::after { content:""; position:absolute; border:1px solid rgba(245,213,138,.18); border-radius:50%; width:220px;height:220px; animation:orbit 18s linear infinite; }
+    .speech-art::after { width:280px;height:280px; animation-direction:reverse; }
+    .speech-mic { font-size:4.4rem; filter:drop-shadow(0 0 24px rgba(245,203,213,.5)); z-index:1; }
+    @keyframes orbit { to { transform:rotate(360deg); } }
+    .speech-copy { text-align:left; display:flex; flex-direction:column; justify-content:center; gap:14px; }
+    .speech-copy p { font-size:.9rem; }
+    .script-lines { text-align:left; max-height:220px; overflow:auto; padding:16px 18px; border-radius:18px; background:rgba(0,0,0,.2); border:1px solid rgba(255,255,255,.08); color:#f4e9ef; line-height:1.8; font-family:"Cormorant Garamond",serif; font-size:1.14rem; }
+    .game-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:18px; }
+    .game-choice { min-height:104px; padding:14px 10px; border:1px solid rgba(244,196,196,.25); border-radius:18px; color:#f5e8ed; background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025)); cursor:pointer; }
+    .game-choice span { display:block; font-size:1.6rem; margin-bottom:7px; }
+    .game-choice small { color:var(--muted); line-height:1.35; }
+    .game-choice.selected { border-color:var(--gold); background:rgba(245,213,138,.13); box-shadow:0 0 22px rgba(245,213,138,.09); }
+    .game-result { min-height:46px; margin-top:14px; color:var(--rose); font-family:"Cormorant Garamond",serif; font-size:1.3rem; }
+    .caption-chip { display:inline-flex; padding:7px 13px; border:1px solid rgba(245,213,138,.25); border-radius:999px; color:var(--gold); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; }
+    @media(max-width:620px) { .speech-shell { grid-template-columns:1fr; } .speech-art { min-height:150px; } .game-choices { grid-template-columns:1fr; } .game-choice { min-height:74px; display:flex;align-items:center;gap:12px;text-align:left; } .game-choice span { margin:0; } }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { animation-duration:.01ms !important;animation-iteration-count:1 !important;scroll-behavior:auto !important;transition-duration:.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stardust" aria-hidden="true"></canvas>
+  <canvas id="fireworks" aria-label="Interactive fireworks. Tap anywhere to launch a firework."></canvas>
+
+  <main class="app">
+    <!-- STAGE 1 -->
+    <section class="stage active visible" id="stage1">
+      <div class="eyebrow">A little something, just for you</div>
+      <h1>Before the year<br>turns its page…</h1>
+      <p class="muted">There’s a tiny surprise waiting inside.</p>
+      <div class="envelope-wrap" id="envelopeWrap" role="button" tabindex="0" aria-label="Open the envelope">
+        <div class="envelope" id="envelope">
+          <div class="env-body"></div><div class="env-flap"></div><div class="seal">✦</div>
+        </div>
+      </div>
+      <div class="hint muted" id="envelopeHint">Tap the seal to open ✧</div>
+      <div class="glass mini-card active" id="card1">
+        <div class="eyebrow">01 / The distance</div><h2>Two little worlds. One connection.</h2>
+        <p>We may be far apart, but the little moments we share still matter.</p>
+        <div class="meter" id="meter"><div class="meter-line"></div><span class="dot"></span><span class="dot right"></span><span class="heart">♥</span></div>
+        <button class="soft" id="mergeBtn">Bring our dots together</button>
+        <p class="muted" id="meterText" style="margin-top:12px">Watch our two dots find each other. Different places, one heart. ♥</p>
+        <button class="primary nextMini" style="margin-top:18px">One more thing →</button>
+      </div>
+      <div class="glass mini-card" id="card2">
+        <div class="eyebrow">02 / First-meet predictions</div><h2>When we finally meet, who will be more nervous?</h2>
+        <p class="muted">Be honest. I already have a guess. 😌</p>
+        <div class="game-choices">
+          <button class="game-choice" data-answer="me"><span>🙈</span><div><b>You, obviously</b><br><small>You'll forget your own name.</small></div></button>
+          <button class="game-choice" data-answer="you"><span>😎</span><div><b>Me? Never!</b><br><small>Very confident… until that moment.</small></div></button>
+          <button class="game-choice" data-answer="both"><span>😂</span><div><b>Both of us</b><br><small>Two nervous people pretending to be cool.</small></div></button>
+        </div><p class="game-result" aria-live="polite">Choose your prediction, Ammulu. 💗</p>
+        <button class="primary question-next" data-next="3" disabled>Next question →</button>
+      </div>
+      <div class="glass mini-card" id="card3">
+        <div class="eyebrow">03 / The first hello</div><h2>What do you think your first words will be?</h2>
+        <p class="muted">After all those calls and messages… imagine that moment.</p>
+        <div class="game-choices">
+          <button class="game-choice" data-answer="finally"><span>🥹</span><div><b>“Finally!”</b><br><small>And then a huge smile.</small></div></button>
+          <button class="game-choice" data-answer="speech"><span>🤐</span><div><b>Absolutely nothing</b><br><small>Words temporarily unavailable.</small></div></button>
+          <button class="game-choice" data-answer="laugh"><span>🤣</span><div><b>Just laugh</b><br><small>Because what else can we do?</small></div></button>
+        </div><p class="game-result" aria-live="polite">I wonder which one it'll be…</p>
+        <button class="primary question-next" data-next="4" disabled>Next question →</button>
+      </div>
+      <div class="glass mini-card" id="card4">
+        <div class="eyebrow">04 / A little teasing</div><h2>Who will get caught smiling at the other first?</h2>
+        <p class="muted">Don't try to act innocent. I know you. 🤭</p>
+        <div class="game-choices">
+          <button class="game-choice" data-answer="her"><span>🌷</span><div><b>You, my Riruru</b><br><small>I'll remember this answer.</small></div></button>
+          <button class="game-choice" data-answer="me"><span>😳</span><div><b>Me, probably</b><br><small>I'll try to play it cool.</small></div></button>
+          <button class="game-choice" data-answer="both"><span>💞</span><div><b>Both, at the same time</b><br><small>That would be so us.</small></div></button>
+        </div><p class="game-result" aria-live="polite">Your answer is safely recorded in this little game. ✨</p>
+        <button class="primary question-next" data-next="5" disabled>Next question →</button>
+      </div>
+      <div class="glass mini-card" id="card5">
+        <div class="eyebrow">05 / The tiny details</div><h2>What will be your first playful roast of me?</h2>
+        <p class="muted">You get one free roast. Use it wisely. 😂</p>
+        <div class="game-choices">
+          <button class="game-choice" data-answer="voice"><span>🎙️</span><div><b>My voice</b><br><small>“You sound different in person!”</small></div></button>
+          <button class="game-choice" data-answer="height"><span>📏</span><div><b>My height</b><br><small>You've waited long enough to inspect.</small></div></button>
+          <button class="game-choice" data-answer="nervous"><span>🤭</span><div><b>My nervous face</b><br><small>You'll catch me instantly.</small></div></button>
+        </div><p class="game-result" aria-live="polite">I have a feeling you already have a list. 😅</p>
+        <button class="primary question-next" data-next="6" disabled>Next question →</button>
+      </div>
+      <div class="glass mini-card" id="card6">
+        <div class="eyebrow">06 / Our first-meet movie</div><h2>If our first meeting were a movie, what would its title be?</h2>
+        <p class="muted">Pick the title that sounds most like our chaotic little story.</p>
+        <div class="game-choices">
+          <button class="game-choice" data-answer="finally"><span>🎬</span><div><b>Finally, The Day</b><br><small>A long-awaited chapter.</small></div></button>
+          <button class="game-choice" data-answer="miles"><span>🌍</span><div><b>A Thousand Miles, One Hello</b><br><small>Distance gets its plot twist.</small></div></button>
+          <button class="game-choice" data-answer="romcom"><span>💗</span><div><b>Two Nervous Idiots</b><br><small>A romantic comedy, obviously.</small></div></button>
+        </div><p class="game-result" aria-live="polite">Director Ammulu, your choice? 🎥</p>
+        <button class="primary question-next" data-next="7" disabled>Next question →</button>
+      </div>
+      <div class="glass mini-card" id="card7">
+        <div class="eyebrow">07 / Your little message</div><h2>Your turn, Ammulu. 💌</h2>
+        <p class="muted">Anything you want to tell me — a confession, a wish, a silly thought, a question, or a message for the future. This space is all yours.</p>
+        <textarea id="futureMessage" rows="5" placeholder="Okay, so here's what I want to tell you…" style="width:100%;margin-top:16px;padding:16px;border-radius:16px;border:1px solid rgba(244,196,196,.38);background:rgba(0,0,0,.24);color:white;font:inherit;resize:vertical;min-height:130px"></textarea>
+        <p class="game-result" id="messageStatus" aria-live="polite">Write as much or as little as you like. Nothing has to be perfect. ❤️</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+          <button class="primary" id="sendWhatsApp" type="button">Send this to him 💗</button>
+          <button class="soft" id="copyMessage" type="button">Copy instead</button>
+          <button class="soft question-next" data-next="8" type="button">One last thing →</button>
+        </div>
+      </div>
+      <div class="glass mini-card" id="card8">
+        <div class="eyebrow">08 / A little thank-you</div><h2>For being you.</h2>
+        <div class="letter" id="letterText"></div>
+        <button class="primary" id="toCinema" style="margin-top:16px">Hear something from me →</button>
+      </div>
+      <div class="progress-dots" id="miniProgress" aria-label="Card 1 of 8"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+
+    <!-- STAGE 2: PERSONAL INTRO SPEECH -->
+    <section class="stage" id="stageSpeech">
+      <div class="eyebrow">Before the memories begin</div>
+      <h2>Before the celebration, one thing from my heart.</h2>
+      <p class="muted">Before the songs and photos, I wanted you to hear this from me.</p>
+      <div class="glass speech-shell">
+        <div class="speech-art"><div class="speech-mic">🎙️</div></div>
+        <div class="speech-copy">
+          <span class="caption-chip">A personal voice note</span>
+          <p>Not a perfect speech. Not fancy words. Just me, telling you what this year and you mean to me.</p>
+          <div class="script-lines" id="speechScript">A full message from me to you — about our year, everything we worked through, how much I admire you, and all the love I have for you. English captions will follow my voice as it plays. ❤️</div>
+          <audio id="speechAudio" src="assets/intro-speech.mp3" preload="metadata"></audio>
+          <button class="primary" id="speechPlay">▶ Play my message</button>
+          <p class="footer-note">Captions appear as your recording plays. English captions are timed to this complete recording. You can pause or replay it anytime.</p>
+        </div>
+      </div>
+      <div class="caption" id="speechCaption" aria-live="polite">“Just me, telling you what’s in my heart.”</div>
+      <button class="primary" id="speechContinue">Now, our little films →</button>
+    </section>
+
+    <!-- STAGE 2: TWO SEPARATE FILMS -->
+    <section class="stage" id="stage2">
+      <div class="eyebrow">Two songs, two little chapters</div>
+      <h2>Made me think of you.</h2>
+      <p class="muted">Each song has its own video. Take your time with both.</p>
+      <div class="film-tabs" role="tablist" aria-label="Choose a film">
+        <button class="film-tab active" id="filmTabLove" role="tab" aria-selected="true"><strong>Sabse Pehle Hai Pyaar</strong><small>Our softer, heartfelt chapter</small></button>
+        <button class="film-tab" id="filmTabPlay" role="tab" aria-selected="false"><strong>I Like Me Better</strong><small>The lighter, playful chapter</small></button>
+      </div>
+      <div class="cinema" id="filmLove">
+        <div class="film-title">Sabse Pehle Hai Pyaar</div>
+        <video id="loveVideo" controls playsinline preload="metadata">
+          <source src="assets/NewYear.mp4" type="video/mp4">
+          Your browser does not support this video.
+        </video>
+      </div>
+      <div class="cinema" id="filmPlay" hidden>
+        <div class="film-title">I Like Me Better</div>
+        <video id="playVideo" controls playsinline preload="metadata">
+          <source src="assets/I-Like-Me-Better.mp4" type="video/mp4">
+          Your browser does not support this video.
+        </video>
+      </div>
+      <p class="muted" id="filmGate" aria-live="polite">Watch both videos to unlock the New Year finale.</p>
+      <button class="primary" id="finaleButton" disabled>Finale unlocks after both films ✨</button>
+    </section>
+
+    <!-- STAGE 4 -->
+    <section class="stage" id="stage4">
+      <div class="glass final-card">
+        <div class="spark">✦ ✧ ✦</div>
+        <div class="eyebrow">TO MY FAVOURITE PERSON</div>
+        <h1>Happy New<br>Year 2027</h1>
+        <p style="margin:18px 0">MY AMMULU, MAY 2027 BRING YOU THE HAPPINESS, SUCCESS, PEACE AND BEAUTIFUL SURPRISES YOU DESERVE. KEEP SHINING — I WILL ALWAYS BE CHEERING FOR YOU.</p>
+        <p class="serif" style="font-size:1.55rem;color:var(--rose)">Different places. One team. A thousand reasons to keep choosing us. HAPPY NEW YEAR, MY LOVE!</p>
+        <div class="spark" style="margin-top:20px">♡</div>
+        <p class="muted">Tap anywhere around the card to make a wish.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const THANK_YOU_LETTER = "Thank you for staying patient through a year that tested us, for trusting me, for appreciating even my smallest efforts, and for being the wonderful person you are. I am proud of you, always. I hope 2027 brings you happiness, success, confidence and every beautiful thing you deserve. ❤️";
+
+    const $ = (id) => document.getElementById(id);
+    const stages = [...document.querySelectorAll(".stage")];
+    let miniIndex = 0;
+    function showStage(id) {
+      const next = $(id);
+      stages.forEach(s => { s.classList.remove("visible"); if (s !== next) s.classList.remove("active"); });
+      next.classList.add("active");
+      requestAnimationFrame(() => requestAnimationFrame(() => next.classList.add("visible")));
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    function sparkleBurst(x, y, count=34) {
+      for (let i=0;i<count;i++) {
+        const el=document.createElement("i");
+        const angle=Math.random()*Math.PI*2, distance=25+Math.random()*90;
+        el.style.cssText=`position:fixed;left:${x}px;top:${y}px;width:${3+Math.random()*4}px;height:${3+Math.random()*4}px;border-radius:50%;background:${Math.random()>.5?'#ffd700':'#f4c4c4'};z-index:8;pointer-events:none;box-shadow:0 0 12px currentColor;transition:transform .8s ease-out,opacity .8s;`;
+        document.body.appendChild(el);
+        requestAnimationFrame(()=>{el.style.transform=`translate(${Math.cos(angle)*distance}px,${Math.sin(angle)*distance}px) scale(.2)`;el.style.opacity="0";});
+        setTimeout(()=>el.remove(),850);
+      }
+    }
+    function openEnvelope() {
+      if ($("envelope").classList.contains("open")) return;
+      $("envelope").classList.add("open");
+      $("envelopeHint").textContent="A little surprise, unfolding…";
+      const r=$("envelopeWrap").getBoundingClientRect(); sparkleBurst(r.left+r.width/2,r.top+r.height/2);
+      setTimeout(()=>{ $("envelopeWrap").style.display="none"; $("envelopeHint").style.display="none"; $("card1").classList.add("active"); },850);
+    }
+    $("envelopeWrap").addEventListener("click",openEnvelope);
+    $("envelopeWrap").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openEnvelope();}});
+function setMini(index) {
+      miniIndex=index;
+      Array.from({length:8},(_,i)=>i+1).forEach(n=>$("card"+n).classList.toggle("active",n===index+1));
+      [...$("miniProgress").children].forEach((dot,i)=>dot.classList.toggle("on",i===index));
+      $("miniProgress").setAttribute("aria-label",`Card ${index+1} of 8`);
+    }
+    document.querySelectorAll(".nextMini").forEach(b=>b.addEventListener("click",()=>setMini(Math.min(7,miniIndex+1))));
+    $("mergeBtn").addEventListener("click",()=>{
+      const m=$("meter");m.classList.remove("merged");void m.offsetWidth;m.classList.add("merged");
+      $("meterText").textContent="And somehow, you still feel right here. ♥";
+    });
+    const playfulReplies = {
+      me:"I knew you'd choose that. I'll try not to laugh when you get shy. 🙈",
+      you:"Very brave answer. I am saving this for the day. 😏",
+      both:"Two nervous people, one very funny first-meet story. 😂",
+      finally:"Short, sweet, and probably followed by the biggest smile. 🥹",
+      speech:"I can already imagine the smile doing all the talking. 💗",
+      laugh:"That sounds exactly like us. The laughter will say enough. 😂",
+      her:"Caught you. I think you'll blush and then blame me. 🤭",
+      both2:"A synchronized blush. That's a rare talent. 💞",
+      voice:"Fair. I reserve the right to tease you back. 😌",
+      height:"A full inspection? I knew you had plans. 😂",
+      nervous:"You notice everything, don't you? I'll be exposed. 🤭",
+      miles:"That title deserves its own poster. 🎬",
+      romcom:"Two nervous idiots is painfully accurate. 💗"
+    };
+    document.querySelectorAll("#card2 .game-choice,#card3 .game-choice,#card4 .game-choice,#card5 .game-choice,#card6 .game-choice").forEach(btn=>btn.addEventListener("click",()=>{
+      const card=btn.closest(".mini-card");
+      card.querySelectorAll(".game-choice").forEach(b=>b.classList.toggle("selected",b===btn));
+      let key=btn.dataset.answer;
+      let reply=playfulReplies[key] || "That answer has been noted in our little story. 💗";
+      if(card.id==="card4" && key==="both") reply=playfulReplies.both2;
+      card.querySelector(".game-result").textContent=reply;
+      card.querySelector(".question-next").disabled=false;
+    }));
+    document.querySelectorAll(".question-next").forEach(btn=>btn.addEventListener("click",()=>setMini(Number(btn.dataset.next)-1)));
+    // Set this to your WhatsApp number in international format, digits only (no + or spaces).
+    // Example format for India: 91 followed by the 10-digit mobile number.
+    const WHATSAPP_NUMBER = "919391944658";
+    $("sendWhatsApp").addEventListener("click",()=>{
+      const message=$("futureMessage").value.trim();
+      if(!message){$("messageStatus").textContent="Write a little message first, then send it. 💗";$("futureMessage").focus();return;}
+      if(!/^\d{10,15}$/.test(WHATSAPP_NUMBER)){
+        $("messageStatus").textContent="The WhatsApp number hasn't been set up yet. Please ask him to add his number to the website first. 💌";return;
+      }
+      const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
+      window.open(url,"_blank","noopener,noreferrer");
+      $("messageStatus").textContent="WhatsApp is opening with your message ready. Tap Send there to share it. 💌";
+    });
+    $("copyMessage").addEventListener("click",async()=>{
+      const message=$("futureMessage").value.trim();
+      if(!message){$("messageStatus").textContent="Your message box is waiting for your words. 💗";return;}
+      try{await navigator.clipboard.writeText(message);$("messageStatus").textContent="Copied! You can paste this into our chat and send it to me. 💌";}
+      catch(e){$("futureMessage").focus();$("futureMessage").select();$("messageStatus").textContent="Select and copy your message, then send it to me in our chat. 💌";}
+    });
+    $("letterText").innerHTML="";
+    THANK_YOU_LETTER.split(/\s+/).forEach((word,i)=>{
+      const span=document.createElement("span");span.className="word";span.textContent=word;span.style.animationDelay=(i*.075)+"s";$("letterText").append(span);
+      $("letterText").append(document.createTextNode(" "));
+    });
+    $("toCinema").addEventListener("click",()=>showStage("stageSpeech"));
+
+    // English captions translated from the complete mixed-language voice note.
+    // Cue points are approximate and can be fine-tuned against the recording.
+    const speechLines = [
+      {time:0, text:"If you're hearing this note, it means you've almost reached the end, my Ammulu."},
+      {time:12, text:"I didn't make this website just to show off. I put my whole effort into it, editing everything carefully, because I wanted you to feel special. I wanted to remind you that I still love you and that you're my soul partner."},
+      {time:39, text:'There are things I cannot say while being beside you, but from here, I can still make you believe how much you mean to me.'},
+      {time:53, text:'This year was really, really difficult, my Riruru. It feels like 2026 only began two days ago, and now it is already ending. In between, we faced so many problems, misunderstandings, frustrations, and things neither of us expected.'},
+      {time:84, text:'Even through that difficult phase, including the blackmail and the mental stress you had to face, we dealt with everything together. There were many times when we felt bored and exhausted too, because time and circumstances were so hard on us.'},
+      {time:111, text:'Because of the long distance, we know we may not be able to meet for another one or two years. Long chats and ordinary calls cannot replace being physically present. I especially understand how much you need my presence sometimes, and how painful it has been when I cannot be there.'},
+      {time:145, text:'We had arguments and conflicts, but we never crossed our limits. We took our time, talked things through, and resolved them together.'},
+      {time:165, text:"Honestly, it has been one and a half years of our relationship, and every single day I fall even more in love with you. I love your aura, your maturity, your green-flag nature, and especially the cute inner child that comes out when you're with me. I love every bit of it."},
+      {time:201, text:'Both of us are so focused on our careers that finding time can be difficult. But whenever one of us needed the other, we never avoided or ignored each other. You never played games with me. You always kept our relationship sacred, trustworthy, and full of love.'},
+      {time:230, text:'When I needed you, you calmed me down and comforted me. I know how much effort you put in. And whenever you asked me for something, I tried to give my best through our chats and calls.'},
+      {time:253, text:"Still, a small feeling stays in my heart: maybe it isn't enough, maybe I should step up even more and be more mature, especially because I am five years younger than you. But whenever you notice and appreciate even my smallest efforts, it makes me genuinely happy."},
+      {time:286, text:"And one more thing: my family is completely supportive of us. They have even said that whoever I bring into their lives, they will support me. So please don't worry about our future."},
+      {time:307, text:"I am always proud of you, Riruru. My blessings and prayers are always with you and your career. I hope all your hard work pays off. I want you to travel, enjoy your life fully, and experience everything you've worked so hard for."},
+      {time:333, text:'I just hope 2027 is the year when your true aura finally shines. Even from far away, I want you to glow like a star.'},
+      {time:348, text:"I hope I get to see you very soon, my love. Let's rise together and stay together forever. Happy New Year, my Ammulu. ❤️"}
+    ];
+    const speechAudio=$("speechAudio");
+    function syncSpeechCaption(){
+      let active=speechLines[0];
+      for(const line of speechLines){if(speechAudio.currentTime>=line.time)active=line;else break;}
+      $("speechCaption").textContent=active.text;
+    }
+    $("speechPlay").addEventListener("click",async()=>{
+      try { if(speechAudio.paused){await speechAudio.play();$("speechPlay").textContent="Ⅱ Pause message";}else{speechAudio.pause();} }
+      catch(e){$("speechCaption").textContent="Please check assets/intro-speech.mp3 and try again.";}
+    });
+    speechAudio.addEventListener("pause",()=>{$("speechPlay").textContent="▶ Play my message";});
+    speechAudio.addEventListener("ended",()=>{$("speechPlay").textContent="↻ Play my message again";});
+    speechAudio.addEventListener("timeupdate",syncSpeechCaption);
+    speechAudio.addEventListener("error",()=>{ $("speechCaption").textContent="The voice note could not be loaded. Please check the audio file in the assets folder."; });
+    $("speechContinue").addEventListener("click",()=>{speechAudio.pause();showStage("stage2");});
+
+    // The celebration follows both films; no extra voice-note page in between.
+    const filmsWatched = { love:false, play:false };
+    function bothFilmsWatched(){ return filmsWatched.love && filmsWatched.play; }
+    function showFinale(){
+      $("loveVideo").pause(); $("playVideo").pause();
+      showStage("stage4"); startFireworks();
+    }
+    function filmFinished(which){
+      filmsWatched[which]=true;
+      if(bothFilmsWatched()){
+        $("filmGate").textContent="Both little films watched. The New Year finale is ready. ✨";
+        $("finaleButton").disabled=false;
+        $("finaleButton").textContent="Open the 2027 finale ✨";
+      } else {
+        $("filmGate").textContent="One film watched. Switch to the other song for the second chapter. ❤️";
+      }
+    }
+    $("loveVideo").addEventListener("ended",()=>filmFinished("love"));
+    $("playVideo").addEventListener("ended",()=>filmFinished("play"));
+    $("finaleButton").addEventListener("click",()=>{ if(bothFilmsWatched()) showFinale(); });
+
+    // Two-film selector: pause the current clip before revealing the other.
+    function selectFilm(which) {
+      const love = which === "love";
+      $("loveVideo").pause();
+      $("playVideo").pause();
+      $("filmLove").hidden = !love;
+      $("filmPlay").hidden = love;
+      $("filmTabLove").classList.toggle("active", love);
+      $("filmTabPlay").classList.toggle("active", !love);
+      $("filmTabLove").setAttribute("aria-selected", String(love));
+      $("filmTabPlay").setAttribute("aria-selected", String(!love));
+    }
+    $("filmTabLove").addEventListener("click",()=>selectFilm("love"));
+    $("filmTabPlay").addEventListener("click",()=>selectFilm("play"));
+
+    // Lightweight stardust canvas: capped DPR and a small particle count for mobile.
+    const starCanvas=$("stardust"), starCtx=starCanvas.getContext("2d");
+    let stars=[], sw=0,sh=0,dpr=1;
+    function resizeStar() {
+      dpr=Math.min(window.devicePixelRatio||1,1.5);sw=innerWidth;sh=innerHeight;
+      starCanvas.width=Math.round(sw*dpr);starCanvas.height=Math.round(sh*dpr);
+      starCanvas.style.width=sw+"px";starCanvas.style.height=sh+"px";starCtx.setTransform(dpr,0,0,dpr,0,0);
+      stars=Array.from({length:Math.min(75,Math.floor(sw*sh/11000))},()=>({x:Math.random()*sw,y:Math.random()*sh,r:.4+Math.random()*1.2,a:.2+Math.random()*.55,v:.08+Math.random()*.18,p:Math.random()*6}));
+    }
+    function drawStars() {
+      starCtx.clearRect(0,0,sw,sh);
+      for(const s of stars){s.p+=.018;s.y-=s.v;if(s.y<0)s.y=sh;const alpha=s.a*(.65+.35*Math.sin(s.p));starCtx.fillStyle=`rgba(244,220,220,${alpha})`;starCtx.beginPath();starCtx.arc(s.x,s.y,s.r,0,Math.PI*2);starCtx.fill();}
+      requestAnimationFrame(drawStars);
+    }
+    resizeStar();drawStars();addEventListener("resize",resizeStar,{passive:true});
+
+    // Touch-friendly fireworks. Taps launch a particle burst at the tapped location.
+    const fw=$("fireworks"), fctx=fw.getContext("2d");
+    let fwW=0,fwH=0,rockets=[],particles=[],fireworkRunning=false,lastFrame=0;
+    function resizeFW(){const ratio=Math.min(devicePixelRatio||1,1.5);fwW=innerWidth;fwH=innerHeight;fw.width=fwW*ratio;fw.height=fwH*ratio;fctx.setTransform(ratio,0,0,ratio,0,0);}
+    function launch(x,y){
+      const sx=fwW*(.2+Math.random()*.6),sy=fwH+8;
+      rockets.push({x:sx,y:sy,tx:x,ty:y,life:0,max:34,color:`hsl(${Math.random()*360},100%,70%)`});
+    }
+    function explode(x,y,color){
+      const count=48;
+      for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,s=1.1+Math.random()*4.2;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:45+Math.random()*25,max:70,color, r:1+Math.random()*1.8});}
+    }
+    function fireworkFrame(now){
+      if(!fireworkRunning)return;
+      if(now-lastFrame<16){requestAnimationFrame(fireworkFrame);return;}lastFrame=now;
+      fctx.fillStyle="rgba(10,10,26,.19)";fctx.fillRect(0,0,fwW,fwH);
+      for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.life++;const t=Math.min(1,r.life/r.max);const x=r.x+(r.tx-r.x)*t,y=r.y+(r.ty-r.y)*t;fctx.fillStyle=r.color;fctx.beginPath();fctx.arc(x,y,2.2,0,Math.PI*2);fctx.fill();if(t>=1){explode(r.tx,r.ty,r.color);rockets.splice(i,1);}}
+      for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.988;p.vy*=.988;p.life--;fctx.globalAlpha=Math.max(0,p.life/p.max);fctx.fillStyle=p.color;fctx.beginPath();fctx.arc(p.x,p.y,p.r,0,Math.PI*2);fctx.fill();if(p.life<=0)particles.splice(i,1);}
+      fctx.globalAlpha=1;requestAnimationFrame(fireworkFrame);
+    }
+    function startFireworks(){
+      fw.style.display="block";resizeFW();fireworkRunning=true;
+      for(let i=0;i<5;i++)setTimeout(()=>launch(fwW*(.15+Math.random()*.7),fwH*(.15+Math.random()*.45)),i*350);
+      requestAnimationFrame(fireworkFrame);
+    }
+    fw.addEventListener("pointerdown",e=>{const r=fw.getBoundingClientRect();launch(e.clientX-r.left,e.clientY-r.top);});
+    addEventListener("resize",()=>{if(fireworkRunning)resizeFW();},{passive:true});
+  </script>
+</body>
+</html>
