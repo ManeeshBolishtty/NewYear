@@ -227,9 +227,8 @@
         <textarea id="futureMessage" rows="5" placeholder="Okay, so here's what I want to tell you…" style="width:100%;margin-top:16px;padding:16px;border-radius:16px;border:1px solid rgba(244,196,196,.38);background:rgba(0,0,0,.24);color:white;font:inherit;resize:vertical;min-height:130px"></textarea>
         <p class="game-result" id="messageStatus" aria-live="polite">Write as much or as little as you like. Nothing has to be perfect. ❤️</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
-          <button class="primary" id="sendWhatsApp" type="button">Send this to him 💗</button>
-          <button class="soft" id="copyMessage" type="button">Copy instead</button>
-          <button class="soft question-next" data-next="8" type="button">One last thing →</button>
+          <button class="soft" id="copyMessage" type="button">Copy my message</button>
+          <button class="primary question-next" data-next="8" type="button">One last thing →</button>
         </div>
       </div>
       <div class="glass mini-card" id="card8">
@@ -369,19 +368,6 @@ function setMini(index) {
       card.querySelector(".question-next").disabled=false;
     }));
     document.querySelectorAll(".question-next").forEach(btn=>btn.addEventListener("click",()=>setMini(Number(btn.dataset.next)-1)));
-    // Set this to your WhatsApp number in international format, digits only (no + or spaces).
-    // Example format for India: 91 followed by the 10-digit mobile number.
-    const WHATSAPP_NUMBER = "919391944658";
-    $("sendWhatsApp").addEventListener("click",()=>{
-      const message=$("futureMessage").value.trim();
-      if(!message){$("messageStatus").textContent="Write a little message first, then send it. 💗";$("futureMessage").focus();return;}
-      if(!/^\d{10,15}$/.test(WHATSAPP_NUMBER)){
-        $("messageStatus").textContent="The WhatsApp number hasn't been set up yet. Please ask him to add his number to the website first. 💌";return;
-      }
-      const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
-      window.open(url,"_blank","noopener,noreferrer");
-      $("messageStatus").textContent="WhatsApp is opening with your message ready. Tap Send there to share it. 💌";
-    });
     $("copyMessage").addEventListener("click",async()=>{
       const message=$("futureMessage").value.trim();
       if(!message){$("messageStatus").textContent="Your message box is waiting for your words. 💗";return;}
